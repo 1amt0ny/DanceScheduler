@@ -157,7 +157,7 @@ def run_app():
     root.configure(bg="white")
 
     status_var = tk.StringVar()
-    status_var.set("Drop a CSV file or click 'Select CSV File'")
+    status_var.set("Drop a CSV file or click 'Select a CSV File'")
 
     label = tk.Label(root, text="🎵 Drag and drop your playlist CSV file below: 💃🕺", font=("Arial", 12), bg="white", fg="black")
     label.pack(pady=10)
@@ -172,7 +172,8 @@ def run_app():
     drop_frame.drop_target_register(DND_FILES)
     drop_frame.dnd_bind("<<Drop>>", lambda e: handle_file_drop(e, status_var))
 
-    button = tk.Button(root, text="Or Select a CSV File", command=lambda: choose_file(status_var))
+    # highlightbackground colors the area around the button, which is dark in dark mode otherwise
+    button = tk.Button(root, text="Or Select a CSV File", command=lambda: choose_file(status_var), highlightbackground="white")
     button.pack(pady=10)
 
     status_label = tk.Label(root, textvariable=status_var, fg="blue", bg="white", font=("Arial", 10))
