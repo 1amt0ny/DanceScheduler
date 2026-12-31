@@ -1,5 +1,6 @@
 import os
 import io
+import sys
 import csv
 import threading
 import traceback
@@ -120,6 +121,9 @@ def process_file(filepath, status_var):
         status_var.set("❌ Error!")
         messagebox.showerror("Processing Error", str(e))
 
+def show_about():
+    messagebox.showinfo("About Dance Scheduler", "Dance Scheduler 1.0.0")
+
 # App GUI Setup
 def run_app():
     root = TkinterDnD.Tk()
@@ -127,8 +131,6 @@ def run_app():
     # macOS specific configurations
     if os.name == 'posix':
         try:
-            # Make the app appear in the Dock properly
-            root.tk.call('tk::mac::useCompatibilityMenu', '0')
             root.createcommand('::tk::mac::Quit', root.quit)
             
             # Create a minimal menu
@@ -138,12 +140,14 @@ def run_app():
             root['menu'] = menubar
             
             # Add basic menu items
-            appmenu.add_command(label='About Dance Scheduler')
+            appmenu.add_command(label='About Dance Scheduler', command=show_about)
             appmenu.add_separator()
             
-            # Set the app icon (alternative method)
-            img = tk.PhotoImage(file='app_icon.png')
-            root.tk.call('wm', 'iconphoto', root._w, img)
+            # The built app already has its icon, so only set it when running from the code
+            if not getattr(sys, 'frozen', False):
+                icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app_icon.png')
+                img = tk.PhotoImage(file=icon_path)
+                root.tk.call('wm', 'iconphoto', root._w, img)
         except Exception as e:
             print(f"macOS specific setup failed: {e}")
     
