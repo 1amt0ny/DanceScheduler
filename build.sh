@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Stop at the first step that fails
+set -e
+
 # Name of your main Python file (entry point)
 MAIN_SCRIPT="scheduler_app_drag_n_drop.py"
 APP_NAME="Dance Scheduler"
@@ -8,16 +11,24 @@ ICON_FILE="app_icon.icns"
 
 # Ensure virtual environment is activated before running this script
 
+if ! python -c "import tkinter" 2>/dev/null; then
+    echo "❌ This Python has no tkinter. Use Python from python.org, see the README."
+    exit 1
+fi
+
 echo "🔧 Cleaning previous builds..."
 rm -rf build dist "$APP_NAME.spec"
 
 # Install fresh dependencies
-echo "📦 Installing Sequoia-optimized dependencies..."
-pip install pyinstaller pyobjc==11.0 tkinterdnd2==0.4.3 pillow==10.3.0
+echo "📦 Installing dependencies..."
+python -m pip install -r requirements.txt
+
+echo "🧪 Running the tests..."
+python -m unittest discover -s tests
 
 
 echo "📦 Building macOS app with PyInstaller..."
-pyinstaller \
+python -m PyInstaller \
     --windowed \
     --icon="$ICON_FILE" \
     --hidden-import=Foundation \
@@ -53,8 +64,15 @@ cat > "dist/$APP_NAME.app/Contents/Info.plist" <<EOL
     <string>Copyright © 2023 Your Name. All rights reserved.</string>
     <key>LSMinimumSystemVersion</key>
     <string>10.15</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
 </dict>
 </plist>
 EOL
+
+# Changing Info.plist breaks the signature PyInstaller made, so sign the app again
+echo "🔏 Signing the app..."
+codesign --force --sign - "dist/$APP_NAME.app"
+codesign --verify --deep --strict "dist/$APP_NAME.app"
 
 echo "✅ Done. App is at: dist/$APP_NAME.app"

@@ -1,5 +1,6 @@
 import os
 import io
+import sys
 import csv
 import threading
 import traceback
@@ -120,6 +121,9 @@ def process_file(filepath, status_var):
         status_var.set("❌ Error!")
         messagebox.showerror("Processing Error", str(e))
 
+def show_about():
+    messagebox.showinfo("About Dance Scheduler", "Dance Scheduler 1.0.0")
+
 # App GUI Setup
 def run_app():
     root = TkinterDnD.Tk()
@@ -127,8 +131,6 @@ def run_app():
     # macOS specific configurations
     if os.name == 'posix':
         try:
-            # Make the app appear in the Dock properly
-            root.tk.call('tk::mac::useCompatibilityMenu', '0')
             root.createcommand('::tk::mac::Quit', root.quit)
             
             # Create a minimal menu
@@ -138,12 +140,14 @@ def run_app():
             root['menu'] = menubar
             
             # Add basic menu items
-            appmenu.add_command(label='About Dance Scheduler')
+            appmenu.add_command(label='About Dance Scheduler', command=show_about)
             appmenu.add_separator()
             
-            # Set the app icon (alternative method)
-            img = tk.PhotoImage(file='app_icon.png')
-            root.tk.call('wm', 'iconphoto', root._w, img)
+            # The built app already has its icon, so only set it when running from the code
+            if not getattr(sys, 'frozen', False):
+                icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app_icon.png')
+                img = tk.PhotoImage(file=icon_path)
+                root.tk.call('wm', 'iconphoto', root._w, img)
         except Exception as e:
             print(f"macOS specific setup failed: {e}")
     
@@ -153,7 +157,7 @@ def run_app():
     root.configure(bg="white")
 
     status_var = tk.StringVar()
-    status_var.set("Drop a CSV file or click 'Select CSV File'")
+    status_var.set("Drop a CSV file or click 'Select a CSV File'")
 
     label = tk.Label(root, text="🎵 Drag and drop your playlist CSV file below: 💃🕺", font=("Arial", 12), bg="white", fg="black")
     label.pack(pady=10)
@@ -168,7 +172,8 @@ def run_app():
     drop_frame.drop_target_register(DND_FILES)
     drop_frame.dnd_bind("<<Drop>>", lambda e: handle_file_drop(e, status_var))
 
-    button = tk.Button(root, text="Or Select a CSV File", command=lambda: choose_file(status_var))
+    # highlightbackground colors the area around the button, which is dark in dark mode otherwise
+    button = tk.Button(root, text="Or Select a CSV File", command=lambda: choose_file(status_var), highlightbackground="white")
     button.pack(pady=10)
 
     status_label = tk.Label(root, textvariable=status_var, fg="blue", bg="white", font=("Arial", 10))
