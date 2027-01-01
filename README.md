@@ -1,5 +1,28 @@
 ![banner](title_banner.png)
 # Dance Scheduler
+
+## The new Mac app
+
+The new version is in the `app` folder. It gets music ready for dance classes and puts it on a USB drive.
+
+* Drop in songs or saved videos. Videos turn into music by themselves.
+* Trim the start and the end of a song, or cut out a middle part. The original stays as it was.
+* Make a list of songs for each USB drive, in the order they should play.
+* Plan a week of classes if you want one. New songs come up more often than songs the class knows well.
+* Use it in English or Chinese.
+
+It needs macOS 12 or newer. To build it, use Python 3.12 from https://www.python.org/downloads/ and run this in the project folder:
+
+```
+python3.12 -m venv ~/dance-venv
+source ~/dance-venv/bin/activate
+./app/build.sh
+```
+
+The app is then at `app/dist/Dance Scheduler.app`. It runs on the kind of Mac it was built on, Apple chip or Intel. So far it has only been tested on an Apple chip.
+
+The rest of this page is about the first version from 2025, which plans the week from a CSV file.
+
 ## Key Requirements: 
 
 1. Each session is approximately 60 minutes (1 hour) long (excluding idle time and intermittent breaks).  
